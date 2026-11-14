@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Disallow: /api/
+
+Sitemap: https://comsats-cafeteria.vercel.app/sitemap.xml
