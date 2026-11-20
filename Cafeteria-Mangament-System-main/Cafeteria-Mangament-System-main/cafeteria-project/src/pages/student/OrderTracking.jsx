@@ -11,6 +11,7 @@ import { canStudentCancelOrder } from '../../utils/orderCancellation';
 import { formatPrice } from '../../utils/currency';
 import RateOrderModal from '../../components/ratings/RateOrderModal';
 import { checkOrderRatings } from '../../utils/ratingsApi';
+import { supabase } from '../../supabaseClient';
 
 const BASE = '';
 
@@ -60,6 +61,43 @@ export default function OrderTracking() {
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
+
+  // Realtime subscription for live order status updates
+  useEffect(() => {
+    if (!orders.length) return undefined;
+    const activeId = orders[0]?.id;
+    if (!activeId) return undefined;
+
+    const channel = supabase
+      .channel(`order-live-tracking-${activeId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'orders',
+          filter: `id=eq.${activeId}`,
+        },
+        (payload) => {
+          const updated = payload.new;
+          if (updated) {
+            setOrders((prev) =>
+              prev.map((o) => (o.id === updated.id ? { ...o, ...updated } : o))
+            );
+            if (updated.status === 'ready') {
+              showToast('🎉 Your order is READY for pickup!', 'success');
+            } else if (updated.status === 'completed') {
+              showToast('Order completed. Enjoy your meal!', 'success');
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [orders[0]?.id]);
 
   const handleConfirmCancel = async () => {
     const activeOrder = orders[0];
@@ -120,9 +158,11 @@ export default function OrderTracking() {
     if (isOnline) {
       if (activeOrder.payment_status === 'approved') currentStep = 2;
       if (activeOrder.status === 'processing') currentStep = 3;
+      if (activeOrder.status === 'ready') currentStep = 4;
       if (activeOrder.status === 'completed') currentStep = 5;
     } else {
       if (activeOrder.status === 'processing') currentStep = 2;
+      if (activeOrder.status === 'ready') currentStep = 3;
       if (activeOrder.status === 'completed') currentStep = 4;
     }
   }
@@ -207,6 +247,12 @@ export default function OrderTracking() {
             <p className="text-[#e1bfb5] text-lg">
               Order ID: <span className="text-[#FFB59D] font-mono font-bold">#{activeOrder.id.toString().padStart(6, '0')}</span>
             </p>
+            {activeOrder.pickup_slot && (
+              <p className="text-xs text-[#59d5fb] font-semibold mt-1 flex items-center gap-1">
+                <span className="material-symbols-outlined text-sm">schedule</span>
+                Scheduled Pickup: {activeOrder.pickup_slot}
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             {isCancelled && <RefundStatusBadge refundStatus={activeOrder.refund_status} />}

@@ -11,6 +11,8 @@ import ReviewsDrawer from '../../components/ratings/ReviewsDrawer';
 import AvailabilityToggle from '../../components/availability/AvailabilityToggle';
 import { formatMidnightCountdown, useMidnightCountdown } from '../../utils/midnightCountdown';
 import { isMenuItemAvailable } from '../../utils/isMenuItemAvailable';
+import { DIETARY_TAGS } from '../../utils/dietaryTags';
+import DietaryTagBadges from '../../components/DietaryTagBadges';
 
 const CAT_COLORS = [
   { badge: 'bg-tertiary/20 text-tertiary border border-tertiary/30', pill: 'text-tertiary' },
@@ -29,7 +31,7 @@ const getCatStyle = (name) => {
 
 const BASE = '';
 const DEFAULT_IMAGE = DefaultImage; // Points to our newly added COMSATS logo
-const emptyForm = { name: '', price: '', category: '', description: '' };
+const emptyForm = { name: '', price: '', category: '', description: '', dietary_tags: [] };
 
 export default function CafeteriaMenu() {
   const [items, setItems] = useState([]);
@@ -83,7 +85,7 @@ export default function CafeteriaMenu() {
 
   const openAdd = () => {
     setEditing(null); 
-    setForm({ ...emptyForm, category: categories.length ? categories[0].name : '' }); 
+    setForm({ ...emptyForm, category: categories.length ? categories[0].name : '', dietary_tags: [] }); 
     setImageFile(null); 
     setImagePreview('');
     setModal('add');
@@ -91,10 +93,26 @@ export default function CafeteriaMenu() {
 
   const openEdit = (item) => {
     setEditing(item);
-    setForm({ name: item.name, price: item.price, category: item.category, description: item.description || '' });
+    setForm({
+      name: item.name,
+      price: item.price,
+      category: item.category,
+      description: item.description || '',
+      dietary_tags: Array.isArray(item.dietary_tags) ? item.dietary_tags : []
+    });
     setImagePreview(item.image_url ? item.image_url : '');
     setImageFile(null);
     setModal('edit');
+  };
+
+  const toggleTag = (tagId) => {
+    setForm((prev) => {
+      const current = Array.isArray(prev.dietary_tags) ? prev.dietary_tags : [];
+      const next = current.includes(tagId)
+        ? current.filter((t) => t !== tagId)
+        : [...current, tagId];
+      return { ...prev, dietary_tags: next };
+    });
   };
 
   const closeModal = () => { setModal(null); setEditing(null); };
@@ -212,6 +230,7 @@ export default function CafeteriaMenu() {
           fd.append('price', form.price);
           fd.append('category', form.category);
           fd.append('description', form.description || '');
+          fd.append('dietary_tags', JSON.stringify(form.dietary_tags || []));
           fd.append('image', imageFile);
           const multipartConfig = { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' } };
           if (modal === 'edit' && editing) {
@@ -234,6 +253,7 @@ export default function CafeteriaMenu() {
         price: form.price,
         category: form.category,
         description: form.description || '',
+        dietary_tags: form.dietary_tags || [],
         image_url: finalImageUrl,
       };
 
@@ -587,7 +607,12 @@ export default function CafeteriaMenu() {
                 </div>
                 <span className="text-xl font-extrabold text-primary">{formatPrice(item.price)}</span>
               </div>
-              {item.description && <p className="text-sm text-on-surface-variant mb-4 line-clamp-2">{item.description}</p>}
+              {item.description && <p className="text-sm text-on-surface-variant mb-3 line-clamp-2">{item.description}</p>}
+              {item.dietary_tags && item.dietary_tags.length > 0 && (
+                <div className="mb-3">
+                  <DietaryTagBadges tags={item.dietary_tags} size="xs" />
+                </div>
+              )}
               <div className="mb-4 pb-4 border-b border-outline-variant/15">
                 <AvailabilityToggle
                   menuItem={item}
@@ -674,6 +699,36 @@ export default function CafeteriaMenu() {
                     <label className="text-xs font-bold text-on-surface-variant uppercase tracking-widest ml-1">Description</label>
                     <textarea rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
                       className="w-full bg-surface-container-lowest border-none rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/40 resize-none outline-none" />
+                  </div>
+
+                  {/* Dietary & Allergen Tags */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-on-surface-variant uppercase tracking-widest ml-1">
+                      Dietary & Allergen Tags (Optional)
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {DIETARY_TAGS.map((tag) => {
+                        const isSelected = (form.dietary_tags || []).includes(tag.id);
+                        return (
+                          <button
+                            key={tag.id}
+                            type="button"
+                            onClick={() => toggleTag(tag.id)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                              isSelected
+                                ? 'bg-primary/20 border-primary text-primary shadow-sm'
+                                : 'bg-surface-container-lowest border-outline-variant/20 text-on-surface-variant hover:border-primary/40 hover:text-on-surface'
+                            }`}
+                          >
+                            <span>{tag.icon}</span>
+                            <span>{tag.label}</span>
+                            {isSelected && (
+                              <span className="material-symbols-outlined text-xs">check</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
                 <div className="space-y-4">

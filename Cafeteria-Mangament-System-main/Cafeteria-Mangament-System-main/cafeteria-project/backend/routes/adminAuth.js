@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const supabase = require('../database');
+const { isAccountLocked, recordFailedLogin, recordSuccessfulLogin } = require('../utils/loginRateLimiter');
 
 const router = express.Router();
 
@@ -48,6 +49,15 @@ setTimeout(seedAdmin, 2000); // Give time for db to connect if needed
 router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
+
+        const lockCheck = isAccountLocked('admin', email);
+        if (lockCheck.locked) {
+            return res.status(429).json({
+                message: `Account is temporarily locked due to 5 consecutive failed login attempts. Please try again in ${lockCheck.remainingMinutes} minute(s).`,
+                code: 'ACCOUNT_LOCKED',
+                remainingMinutes: lockCheck.remainingMinutes,
+            });
+        }
         
         const { data: user, error } = await supabase
             .from('users')
@@ -57,11 +67,26 @@ router.post('/login', async (req, res) => {
             .maybeSingle();
 
         if (error) return res.status(500).json({ message: "Database error" });
-        if (!user) return res.status(401).json({ message: "Invalid credentials or not an admin" });
+        if (!user) {
+            const failInfo = recordFailedLogin('admin', email);
+            if (failInfo.locked) {
+                return res.status(429).json({ message: failInfo.message, code: 'ACCOUNT_LOCKED', remainingMinutes: failInfo.remainingMinutes });
+            }
+            return res.status(401).json({ message: "Invalid credentials or not an admin" });
+        }
         
         const validPassword = await bcrypt.compare(password, user.password);
-        if (!validPassword) return res.status(401).json({ message: "Invalid credentials" });
+        if (!validPassword) {
+            const failInfo = recordFailedLogin('admin', email);
+            if (failInfo.locked) {
+                return res.status(429).json({ message: failInfo.message, code: 'ACCOUNT_LOCKED', remainingMinutes: failInfo.remainingMinutes });
+            }
+            return res.status(401).json({ message: failInfo.message });
+        }
         
+        // Successful login
+        recordSuccessfulLogin('admin', email);
+
         const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1d' });
         
         res.json({ token, admin: { name: user.name, email: user.email } });

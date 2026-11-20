@@ -10,6 +10,7 @@ import { PORTAL_THEMES, getInputFocusClass, getIconFocusClass, getSecondaryButto
 import { MailIcon, LockIcon, EyeIcon, ArrowIcon } from '../../components/loginFormIcons';
 import PageSEO from '../../seo/PageSEO';
 import { PAGE_SEO } from '../../seo/siteConfig';
+import ForgotPasswordModal from '../../components/ForgotPasswordModal';
 
 const themeKey = 'cafe';
 const t = PORTAL_THEMES[themeKey];
@@ -22,6 +23,7 @@ export default function CafeteriaLogin() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -87,6 +89,7 @@ export default function CafeteriaLogin() {
               </label>
               <button
                 type="button"
+                onClick={() => setForgotModalOpen(true)}
                 className="text-xs text-[#ffb59d] hover:text-[#ff6b35] bg-transparent border-0 cursor-pointer font-dm transition-colors"
               >
                 Forgot password?
@@ -141,6 +144,11 @@ export default function CafeteriaLogin() {
           </PortalLoginField>
         </form>
       </PortalLoginLayout>
+      <ForgotPasswordModal
+        isOpen={forgotModalOpen}
+        onClose={() => setForgotModalOpen(false)}
+        role="cafeteria"
+      />
     </>
   );
 }

@@ -7,6 +7,7 @@ import PageSEO from '../../seo/PageSEO';
 import { PAGE_SEO } from '../../seo/siteConfig';
 import LazyImage from '../../components/LazyImage';
 import { formatPrice } from '../../utils/currency';
+import PickupSlotSelector from '../../components/PickupSlotSelector';
 
 const BASE = '';
 const DEFAULT_IMAGE = DefaultImage;
@@ -29,6 +30,7 @@ export default function CartCheckout() {
   const [paymentMethod, setPaymentMethod] = useState('cash'); // 'cash' or 'online'
   const [screenshot, setScreenshot] = useState(null);
   const [screenshotUrl, setScreenshotUrl] = useState('');
+  const [pickupSlot, setPickupSlot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [unavailableModal, setUnavailableModal] = useState(null);
@@ -148,6 +150,7 @@ export default function CartCheckout() {
           formData.append('total_amount', cartTotal);
           formData.append('payment_method', paymentMethod);
           formData.append('items', JSON.stringify(cart));
+          if (pickupSlot) formData.append('pickup_slot', pickupSlot);
           if (screenshot) formData.append('screenshot', screenshot);
 
           await axios.post(`${BASE}/api/student/orders`, formData, {
@@ -280,8 +283,13 @@ export default function CartCheckout() {
       </div>
 
       {/* Payment Placeholder Space */}
-      <div className="lg:col-span-5 relative">
-          <div className="bg-[#1E1E2F] p-5 sm:p-8 rounded-xl lg:sticky lg:top-24 space-y-6 sm:space-y-8 shadow-2xl shadow-[#0c0c1d]/50 border border-[#594139]/20">
+      <div className="lg:col-span-5 relative space-y-6 lg:sticky lg:top-24">
+          <PickupSlotSelector
+            cafeteriaId={cafeteriaId}
+            selectedSlot={pickupSlot}
+            onSlotChange={setPickupSlot}
+          />
+          <div className="bg-[#1E1E2F] p-5 sm:p-8 rounded-xl space-y-6 sm:space-y-8 shadow-2xl shadow-[#0c0c1d]/50 border border-[#594139]/20">
              <section>
                 <h2 className="font-['Manrope'] text-xl font-bold mb-6 flex items-center gap-2 text-[#E3E0F8]">
                     <span className="material-symbols-outlined text-[#FFB59D]">payments</span>

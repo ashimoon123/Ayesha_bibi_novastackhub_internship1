@@ -13,6 +13,7 @@ const BASE = '';
 const STATUS_COLORS = {
   pending:    'text-[#FFC107] bg-[#FFC107]/10 border border-[#FFC107]/30',
   processing: 'text-tertiary bg-tertiary/10 border border-tertiary/30',
+  ready:      'text-[#59d5fb] bg-[#59d5fb]/15 border border-[#59d5fb]/30',
   completed:  'text-[#28A745] bg-[#28A745]/10 border border-[#28A745]/30',
   cancelled:  'text-error bg-error-container/20 border border-error/30',
 };
@@ -290,6 +291,12 @@ export default function CafeteriaOrders() {
                         <p className="text-xs text-on-surface-variant">
                           #{order.id} · {new Date(order.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                         </p>
+                        {order.pickup_slot && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FFB59D] bg-[#FF6B35]/15 border border-[#FF6B35]/30 px-2 py-0.5 rounded mt-1">
+                            <span className="material-symbols-outlined text-xs">schedule</span>
+                            Pickup: {order.pickup_slot}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="text-right">
@@ -377,10 +384,17 @@ export default function CafeteriaOrders() {
                       </>
                     )}
                     {order.status === 'processing' && (
-                      <button onClick={() => handleStatusChange(order.id, 'completed')}
+                      <button onClick={() => handleStatusChange(order.id, 'ready')}
                         className="px-5 py-2 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-lg font-bold text-xs shadow-lg flex items-center gap-2">
                         Mark as Ready
-                        <span className="material-symbols-outlined text-xs">arrow_forward</span>
+                        <span className="material-symbols-outlined text-xs">restaurant_menu</span>
+                      </button>
+                    )}
+                    {order.status === 'ready' && (
+                      <button onClick={() => handleStatusChange(order.id, 'completed')}
+                        className="px-5 py-2 bg-[#28A745] text-white rounded-lg font-bold text-xs shadow-lg flex items-center gap-2 hover:bg-[#218838]">
+                        Complete Order
+                        <span className="material-symbols-outlined text-xs">task_alt</span>
                       </button>
                     )}
                     {order.status === 'completed' && (

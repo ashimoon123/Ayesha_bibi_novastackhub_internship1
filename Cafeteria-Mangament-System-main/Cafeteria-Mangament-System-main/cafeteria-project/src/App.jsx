@@ -53,6 +53,7 @@ const StudentNotificationsPage = lazy(() => import('./pages/student/Notification
 const SpecialsPage = lazy(() => import('./pages/SpecialsPage'));
 const TodaysSpecialsPage = lazy(() => import('./pages/student/TodaysSpecialsPage'));
 const DailySpecialsManager = lazy(() => import('./pages/cafeteria/DailySpecialsManager'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 
 function App() {
   return (
@@ -69,6 +70,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/specials" element={<SpecialsPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/admin/login" element={<Login />} />
 
               <Route path="/admin" element={<AdminRoute />}>

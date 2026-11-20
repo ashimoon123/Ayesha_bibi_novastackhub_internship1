@@ -18,6 +18,8 @@ import SoldOutOverlay from '../../components/availability/SoldOutOverlay';
 import { useMenuAvailabilityRealtime } from '../../hooks/useMenuAvailabilityRealtime';
 import { isMenuItemAvailable } from '../../utils/isMenuItemAvailable';
 import CafeteriaMenuSpecialsBanner from '../../components/specials/CafeteriaMenuSpecialsBanner';
+import { DIETARY_TAGS } from '../../utils/dietaryTags';
+import DietaryTagBadges from '../../components/DietaryTagBadges';
 
 const BASE = '';
 const DEFAULT_IMAGE = DefaultImage; // COMSATS Cafe logo as default image
@@ -43,6 +45,7 @@ export default function MenuBrowsing() {
   const [filter, setFilter] = useState('All Items');
   const [search, setSearch] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [selectedDietaryTags, setSelectedDietaryTags] = useState([]);
   const [availToast, setAvailToast] = useState(null);
 
   const { cart, addToCart, removeFromCart, getCartQty, cartTotal, cartItemCount } = useCart();
@@ -123,7 +126,9 @@ export default function MenuBrowsing() {
       const matchCat = filter === 'All Items' || i.category === filter;
       const matchSearch = i.name.toLowerCase().includes(search.toLowerCase());
       const matchAvail = !availableOnly || isMenuItemAvailable(i);
-      return matchCat && matchSearch && matchAvail;
+      const itemTags = Array.isArray(i.dietary_tags) ? i.dietary_tags : [];
+      const matchDietary = selectedDietaryTags.length === 0 || selectedDietaryTags.every((tag) => itemTags.includes(tag));
+      return matchCat && matchSearch && matchAvail && matchDietary;
     })
     .sort((a, b) => {
       const aOk = isMenuItemAvailable(a) ? 0 : 1;
@@ -278,6 +283,45 @@ export default function MenuBrowsing() {
           )}
         </div>
 
+        {/* Dietary & Allergen Filters */}
+        <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-2 flex-wrap">
+          <span className="text-xs font-bold text-[#e1bfb5]/70 flex items-center gap-1 uppercase tracking-wider mr-1">
+            <span className="material-symbols-outlined text-sm">tune</span> Filter:
+          </span>
+          {DIETARY_TAGS.map((tag) => {
+            const active = selectedDietaryTags.includes(tag.id);
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => {
+                  setSelectedDietaryTags((prev) =>
+                    prev.includes(tag.id) ? prev.filter((t) => t !== tag.id) : [...prev, tag.id]
+                  );
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 border ${
+                  active
+                    ? 'bg-[#59d5fb] text-[#003744] border-[#59d5fb] shadow-md shadow-[#59d5fb]/20'
+                    : 'bg-[#1E1E2F] text-[#e1bfb5] border-[#594139]/30 hover:border-[#FFB59D]/40 hover:text-[#E3E0F8]'
+                }`}
+              >
+                <span>{tag.icon}</span>
+                <span>{tag.label}</span>
+                {active && <span className="material-symbols-outlined text-xs">close</span>}
+              </button>
+            );
+          })}
+          {selectedDietaryTags.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelectedDietaryTags([])}
+              className="text-xs text-[#FFB59D] hover:underline font-semibold ml-2"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+
         {/* Deals Grid */}
         {filter === '__deals__' ? (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -427,6 +471,11 @@ export default function MenuBrowsing() {
                     <div className="flex-1 min-w-0">
                       <AvailabilityBadgeFromItem item={item} size="xs" />
                       <p className="text-sm font-bold text-[#E3E0F8] truncate mt-0.5">{item.name}</p>
+                      {item.dietary_tags && item.dietary_tags.length > 0 && (
+                        <div className="mt-1">
+                          <DietaryTagBadges tags={item.dietary_tags} size="xs" />
+                        </div>
+                      )}
                       <p className="text-[10px] text-[#e1bfb5] truncate">{item.description}</p>
                       <div className="flex items-center gap-1 mt-0.5">
                         {(item.rating_count || 0) > 0 ? (
@@ -521,7 +570,10 @@ export default function MenuBrowsing() {
               
               <div className="p-3 flex-1 flex flex-col">
                 <div className="mb-2">
-                  <AvailabilityBadgeFromItem item={item} size="sm" />
+                  <div className="flex items-center justify-between gap-1 flex-wrap">
+                    <AvailabilityBadgeFromItem item={item} size="sm" />
+                    <DietaryTagBadges tags={item.dietary_tags} size="xs" />
+                  </div>
                 </div>
                 <div className="flex justify-between items-start mb-1 font-['Manrope']">
                   <div className="min-w-0">
@@ -670,6 +722,11 @@ export default function MenuBrowsing() {
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
+            {detailItem.dietary_tags && detailItem.dietary_tags.length > 0 && (
+              <div className="mb-4">
+                <DietaryTagBadges tags={detailItem.dietary_tags} size="sm" />
+              </div>
+            )}
             {detailRatings?.distribution && (
               <RatingDistribution
                 distribution={detailRatings.distribution}

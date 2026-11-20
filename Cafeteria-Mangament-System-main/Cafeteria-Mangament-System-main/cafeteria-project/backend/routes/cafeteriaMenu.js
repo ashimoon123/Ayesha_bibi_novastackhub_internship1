@@ -27,8 +27,15 @@ router.post('/', async (req, res) => {
 
     const doInsert = async () => {
         try {
-            const { name, price, category, description } = req.body;
+            const { name, price, category, description, dietary_tags } = req.body;
             if (!name || !price || !category) return res.status(400).json({ message: 'Name, price and category are required.' });
+
+            let parsedTags = [];
+            if (typeof dietary_tags === 'string') {
+                try { parsedTags = JSON.parse(dietary_tags); } catch (_) { parsedTags = dietary_tags.split(',').map(t => t.trim()).filter(Boolean); }
+            } else if (Array.isArray(dietary_tags)) {
+                parsedTags = dietary_tags;
+            }
 
             let image_url = req.body.image_url || null;
             if (req.file) {
@@ -43,7 +50,8 @@ router.post('/', async (req, res) => {
                     price: parseFloat(price),
                     category,
                     description: description || '',
-                    image_url
+                    image_url,
+                    dietary_tags: parsedTags
                 })
                 .select()
                 .single();
@@ -72,7 +80,7 @@ router.put('/:id', async (req, res) => {
 
     const doUpdate = async () => {
         try {
-            const { name, price, category, description, image_url: bodyImageUrl } = req.body;
+            const { name, price, category, description, image_url: bodyImageUrl, dietary_tags } = req.body;
             const { id } = req.params;
 
             const { data: item, error: fetchErr } = await supabase
@@ -83,6 +91,15 @@ router.put('/:id', async (req, res) => {
                 .maybeSingle();
 
             if (fetchErr || !item) return res.status(404).json({ message: 'Menu item not found.' });
+
+            let parsedTags = item.dietary_tags || [];
+            if (dietary_tags !== undefined) {
+                if (typeof dietary_tags === 'string') {
+                    try { parsedTags = JSON.parse(dietary_tags); } catch (_) { parsedTags = dietary_tags.split(',').map(t => t.trim()).filter(Boolean); }
+                } else if (Array.isArray(dietary_tags)) {
+                    parsedTags = dietary_tags;
+                }
+            }
 
             // Preserve existing image if no new one provided
             let image_url = (bodyImageUrl !== undefined && bodyImageUrl !== null)
@@ -103,7 +120,8 @@ router.put('/:id', async (req, res) => {
                     price: parseFloat(price) || item.price,
                     category: category || item.category,
                     description: description ?? item.description,
-                    image_url
+                    image_url,
+                    dietary_tags: parsedTags
                 })
                 .eq('id', id)
                 .eq('cafeteria_id', req.cafeteria.id);

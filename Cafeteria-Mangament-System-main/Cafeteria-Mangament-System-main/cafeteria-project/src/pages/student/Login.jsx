@@ -22,6 +22,7 @@ import {
 } from '../../components/portalLoginThemes';
 import PageSEO from '../../seo/PageSEO';
 import { PAGE_SEO } from '../../seo/siteConfig';
+import ForgotPasswordModal from '../../components/ForgotPasswordModal';
 
 const inputClass = getInputFocusClass('customer');
 const iconFocus = getIconFocusClass('customer');
@@ -37,6 +38,7 @@ export default function StudentLogin() {
   const [rejectionInfo, setRejectionInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -193,6 +195,7 @@ export default function StudentLogin() {
             <div className="text-right -mt-2 mb-6">
               <button
                 type="button"
+                onClick={() => setForgotModalOpen(true)}
                 className={`text-xs bg-transparent border-0 cursor-pointer font-dm transition-colors ${linkAccent}`}
               >
                 Forgot password?
@@ -231,6 +234,11 @@ export default function StudentLogin() {
           </CustomerLoginField>
         </form>
       </CustomerLoginLayout>
+      <ForgotPasswordModal
+        isOpen={forgotModalOpen}
+        onClose={() => setForgotModalOpen(false)}
+        role="student"
+      />
     </>
   );
 }

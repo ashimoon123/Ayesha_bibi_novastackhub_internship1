@@ -120,8 +120,36 @@ function rejectionEmailTemplate(studentName, rejectionReason) {
   };
 }
 
+function passwordResetTemplate(name, resetUrl, role) {
+  const userName = name || 'User';
+  const roleName = role ? `${role.charAt(0).toUpperCase() + role.slice(1)}` : 'Account';
+  const bodyHtml = `
+    <p style="margin:0 0 16px;color:#f1f5f9;font-size:17px;font-weight:bold;">Hi ${userName},</p>
+    <p style="margin:0 0 14px;color:#cbd5e1;">We received a request to reset the password for your <strong>COMSATS Cafe (${roleName})</strong> account.</p>
+    <p style="margin:0 0 14px;color:#cbd5e1;">Click the button below to choose a new password. This link is valid for <strong>1 hour</strong> and can only be used once.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;background:#1e293b;border-left:4px solid #38bdf8;border-radius:6px;">
+      <tr><td style="padding:14px 16px;">
+        <p style="margin:0;color:#94a3b8;font-size:13px;line-height:1.5;">If you did not request this password reset, you can safely ignore this email. Your current password will remain unchanged.</p>
+      </td></tr>
+    </table>
+  `;
+
+  return {
+    subject: 'Password Reset Request — COMSATS Cafe',
+    htmlContent: emailShell({
+      title: 'Reset Your Password',
+      accent: '#06d6c7',
+      bodyHtml,
+      ctaLabel: 'Reset Password →',
+      ctaHref: resetUrl,
+    }),
+    textContent: `Hi ${userName}, you requested a password reset. Reset your password here: ${resetUrl}. This link is valid for 1 hour.`,
+  };
+}
+
 module.exports = {
   registrationReceivedTemplate,
   approvalEmailTemplate,
   rejectionEmailTemplate,
+  passwordResetTemplate,
 };

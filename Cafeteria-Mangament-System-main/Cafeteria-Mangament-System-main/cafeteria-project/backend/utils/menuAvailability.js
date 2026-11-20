@@ -13,6 +13,7 @@ function normalizeMenuItem(row) {
     ...row,
     is_available: itemIsAvailable(row),
     auto_reset_enabled: row.auto_reset_enabled !== false,
+    dietary_tags: Array.isArray(row.dietary_tags) ? row.dietary_tags : [],
   };
 }
 

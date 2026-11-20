@@ -8,6 +8,7 @@ import { formatPrice } from '../../utils/currency';
 import MenuAvailabilityWidget from '../../components/availability/MenuAvailabilityWidget';
 import StatCard from '../../components/analytics/StatCard';
 import SimpleSparkline from '../../components/analytics/SimpleSparkline';
+import SlotWisePeakChart from '../../components/SlotWisePeakChart';
 
 const STATUS_STYLES = {
   pending:    'bg-primary-container/20 text-primary border border-primary/30',
@@ -293,6 +294,9 @@ export default function CafeteriaDashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Slot-wise Peak Hours Widget */}
+      <SlotWisePeakChart />
 
       {/* Live Orders Table */}
       <div className="space-y-5">

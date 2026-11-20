@@ -10,6 +10,7 @@ import { PORTAL_THEMES, getInputFocusClass, getIconFocusClass } from '../../comp
 import { MailIcon, LockIcon, EyeIcon, SignInLeftIcon, ArrowIcon } from '../../components/loginFormIcons';
 import PageSEO from '../../seo/PageSEO';
 import { PAGE_SEO } from '../../seo/siteConfig';
+import ForgotPasswordModal from '../../components/ForgotPasswordModal';
 
 const themeKey = 'admin';
 const t = PORTAL_THEMES[themeKey];
@@ -28,6 +29,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -82,9 +84,18 @@ export default function Login() {
           </PortalLoginField>
 
           <PortalLoginField delay={5}>
-            <label htmlFor="admin-password" className="block text-xs font-medium uppercase tracking-wide text-[#6b7280] mb-2 font-dm">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label htmlFor="admin-password" className="text-xs font-medium uppercase tracking-wide text-[#6b7280] font-dm">
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => setForgotModalOpen(true)}
+                className="text-xs text-[#59d5fb] hover:text-[#06d6c7] bg-transparent border-0 cursor-pointer font-dm transition-colors"
+              >
+                Forgot password?
+              </button>
+            </div>
             <div className="relative flex items-center group">
               <span className={`absolute left-3.5 text-[#6b7280] flex transition-colors ${iconFocus}`}>
                 <LockIcon />
@@ -143,6 +154,11 @@ export default function Login() {
           </PortalLoginField>
         </form>
       </PortalLoginLayout>
+      <ForgotPasswordModal
+        isOpen={forgotModalOpen}
+        onClose={() => setForgotModalOpen(false)}
+        role="admin"
+      />
     </>
   );
 }

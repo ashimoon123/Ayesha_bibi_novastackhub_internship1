@@ -29,7 +29,7 @@ async function notifyStudentOrderStatus(order, status, cafeteriaName, cancellati
 }
 
 const ORDER_SELECT =
-    'id, total_amount, status, payment_method, payment_screenshot, payment_status, created_at, cancellation_reason, cancelled_by, cancelled_at, refund_status, refund_note';
+    'id, total_amount, status, payment_method, payment_screenshot, payment_status, created_at, cancellation_reason, cancelled_by, cancelled_at, refund_status, refund_note, pickup_slot, pickup_date';
 
 const upload = createUpload('screenshot', 5);
 
@@ -212,7 +212,7 @@ router.post('/:id/cancel', async (req, res) => {
 router.put('/:id/status', async (req, res) => {
     try {
         const { status } = req.body;
-        const allowed = ['pending', 'processing', 'completed', 'cancelled'];
+        const allowed = ['pending', 'processing', 'ready', 'completed', 'cancelled'];
         if (!allowed.includes(status)) return res.status(400).json({ message: 'Invalid status' });
 
         const { data: order, error: fetchErr } = await supabase

@@ -15,7 +15,7 @@ const upload = createUpload('screenshot', 5);
 // Create Order endpoint
 router.post('/', upload.single('screenshot'), async (req, res) => {
     try {
-        const { cafeteria_id, total_amount, payment_method, items } = req.body;
+        const { cafeteria_id, total_amount, payment_method, items, pickup_slot, pickup_date } = req.body;
         const student_id = req.user.id; // from studentAuth middleware
         
         if (!cafeteria_id || !total_amount || !items || !payment_method) {
@@ -27,6 +27,34 @@ router.post('/', upload.single('screenshot'), async (req, res) => {
             parsedItems = typeof items === 'string' ? JSON.parse(items) : items;
         } catch (e) {
             return res.status(400).json({ message: 'Invalid items format' });
+        }
+
+        // Validate pickup slot availability if student selected one
+        const chosenDate = pickup_date || new Date().toISOString().split('T')[0];
+        if (pickup_slot && typeof pickup_slot === 'string' && pickup_slot.trim()) {
+            const { data: cafeData } = await supabase
+                .from('cafeterias')
+                .select('max_orders_per_slot, pickup_slots_enabled')
+                .eq('id', cafeteria_id)
+                .maybeSingle();
+
+            if (cafeData && cafeData.pickup_slots_enabled !== false) {
+                const maxAllowed = cafeData.max_orders_per_slot || 10;
+                const { count: slotBookings } = await supabase
+                    .from('orders')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('cafeteria_id', cafeteria_id)
+                    .eq('pickup_date', chosenDate)
+                    .eq('pickup_slot', pickup_slot.trim())
+                    .neq('status', 'cancelled');
+
+                if ((slotBookings || 0) >= maxAllowed) {
+                    return res.status(409).json({
+                        message: 'The selected pickup time slot is now full. Please select a different slot.',
+                        code: 'SLOT_FULL',
+                    });
+                }
+            }
         }
 
         const menuItemIds = parsedItems
@@ -71,7 +99,9 @@ router.post('/', upload.single('screenshot'), async (req, res) => {
                 status,
                 payment_method,
                 payment_screenshot: screenshotUrl,
-                payment_status
+                payment_status,
+                pickup_slot: pickup_slot ? String(pickup_slot).trim() : null,
+                pickup_date: chosenDate,
             })
             .select()
             .single();

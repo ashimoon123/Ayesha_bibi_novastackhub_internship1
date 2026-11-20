@@ -3,6 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 
 const supabase = require('./database');
+const passwordResetRoutes = require('./routes/passwordReset');
 const adminAuthRoutes = require('./routes/adminAuth');
 const adminStudentsRoutes = require('./routes/adminStudents');
 const adminCafeteriasRoutes = require('./routes/adminCafeterias');
@@ -48,6 +49,7 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 
 // Routes
+app.use('/api/auth', passwordResetRoutes);
 app.use('/api/admin', adminAuthRoutes);
 app.use('/api/admin/students', auth, adminStudentsRoutes);
 app.use('/api/admin/cafeterias', auth, adminCafeteriasRoutes);

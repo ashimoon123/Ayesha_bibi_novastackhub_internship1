@@ -6,6 +6,7 @@ const { createNotification } = require('../utils/notificationService');
 const { sendEmail } = require('../config/brevo');
 const { registrationReceivedTemplate } = require('../utils/emailTemplates');
 const { checkApprovalStatusLimit } = require('../utils/approvalRateLimit');
+const { isAccountLocked, recordFailedLogin, recordSuccessfulLogin } = require('../utils/loginRateLimiter');
 
 const router = express.Router();
 
@@ -180,6 +181,15 @@ router.post('/login', async (req, res) => {
         return res.status(400).json({ message: 'Email and password are required' });
     }
 
+    const lockCheck = isAccountLocked('student', email);
+    if (lockCheck.locked) {
+        return res.status(429).json({
+            message: `Account is temporarily locked due to 5 consecutive failed login attempts. Please try again in ${lockCheck.remainingMinutes} minute(s).`,
+            code: 'ACCOUNT_LOCKED',
+            remainingMinutes: lockCheck.remainingMinutes,
+        });
+    }
+
     try {
         const { data: student, error } = await supabase
             .from('users')
@@ -191,6 +201,10 @@ router.post('/login', async (req, res) => {
         if (error) return res.status(500).json({ message: 'Database error' });
 
         if (!student) {
+            const failInfo = recordFailedLogin('student', email);
+            if (failInfo.locked) {
+                return res.status(429).json({ message: failInfo.message, code: 'ACCOUNT_LOCKED', remainingMinutes: failInfo.remainingMinutes });
+            }
             return res.status(401).json({ message: 'Account not found. Please register first.' });
         }
 
@@ -211,8 +225,15 @@ router.post('/login', async (req, res) => {
 
         const isValid = await bcrypt.compare(password, student.password);
         if (!isValid && student.password !== password && student.password !== 'none') {
-            return res.status(401).json({ message: 'Invalid credentials' });
+            const failInfo = recordFailedLogin('student', email);
+            if (failInfo.locked) {
+                return res.status(429).json({ message: failInfo.message, code: 'ACCOUNT_LOCKED', remainingMinutes: failInfo.remainingMinutes });
+            }
+            return res.status(401).json({ message: failInfo.message });
         }
+
+        // Successful login
+        recordSuccessfulLogin('student', email);
 
         const tokenPayload = { id: student.id, name: student.name, email: student.email, role: 'student' };
         const token = jwt.sign(tokenPayload, process.env.JWT_SECRET || 'secret_key', { expiresIn: '24h' });

@@ -36,6 +36,10 @@ const STATUS_COPY = {
     title: 'Order Being Prepared 👨‍🍳',
     message: () => 'Your order is now being prepared.',
   },
+  ready: {
+    title: 'Order Ready for Pickup! 🍽️',
+    message: (cafe) => `Your order at ${cafe} is ready! You can now pick it up from the counter.`,
+  },
   completed: {
     title: 'Order Completed ✅',
     message: () => 'Your order has been completed. Enjoy!',
