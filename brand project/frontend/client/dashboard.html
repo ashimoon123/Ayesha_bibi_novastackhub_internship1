@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Portal | Aurum &amp; Co.</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <a href="../index.html" class="brand-logo">
+          <span class="brand-mark">A</span>
+          <span>Aurum <span class="gold-text">Portal</span></span>
+        </a>
+        <nav class="sidebar-nav">
+          <button class="sidebar-link active" data-tab="overview">Dashboard Overview</button>
+          <button class="sidebar-link" data-tab="projects">My Projects &amp; Details</button>
+          <button class="sidebar-link" data-tab="timeline">Project Timeline</button>
+          <button class="sidebar-link" data-tab="files">Files &amp; Deliverables</button>
+          <button class="sidebar-link" data-tab="revisions">Revision Requests</button>
+          <button class="sidebar-link" data-tab="messages">Messages</button>
+          <button class="sidebar-link" data-tab="invoices">Invoices &amp; Payments</button>
+          <button class="sidebar-link" data-tab="profile">My Profile &amp; Settings</button>
+        </nav>
+      </div>
+      <div>
+        <a href="../index.html" class="btn btn-outline btn-sm" style="width:100%;">Public Website</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+      <div class="dashboard-topbar">
+        <div>
+          <h2 style="font-size:1.65rem;">Welcome back, <span id="clientNameDisplay" class="gold-text">Elena Vance</span></h2>
+          <p id="clientEmailDisplay" style="color:var(--text-secondary); font-size:0.86rem;">Vanguard Atelier &bull; Client Account</p>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <span class="badge badge-success">Account Active</span>
+          <a href="../login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+        </div>
+      </div>
+
+      <!-- 1. Overview -->
+      <section id="overview" class="tab-panel active">
+        <div class="grid-4" style="margin-bottom:2rem;">
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">Active Projects</div><div class="stat-value">2</div></div>
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">Milestones Completed</div><div class="stat-value">6 / 8</div></div>
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">Pending Revisions</div><div class="stat-value">1</div></div>
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">Open Invoices</div><div class="stat-value">$1,600</div></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:1rem;">Recent Activity &amp; Notifications</h3>
+          <ul style="display:grid; gap:0.85rem; color:var(--text-secondary); font-size:0.9rem;">
+            <li>&#9670; Brand Guidelines v2.pdf uploaded to <strong>Files &amp; Deliverables</strong>.</li>
+            <li>&#9670; Milestone <strong>Homepage UI Prototype</strong> marked as <span class="badge badge-info">Under Review</span>.</li>
+            <li>&#9670; Invoice <strong>#INV-2026-04</strong> is due on Dec 10, 2026.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 2. My Projects & Details -->
+      <section id="projects" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Project</th><th>Service</th><th>Deadline</th><th>Progress</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vanguard Rebrand &amp; Identity</strong></td>
+                <td>Brand Identity &amp; Guidelines</td>
+                <td>Dec 15, 2026</td>
+                <td><div class="progress-track"><div class="progress-fill" style="width:85%;"></div></div></td>
+                <td><span class="badge badge-info">Under Review</span></td>
+              </tr>
+              <tr>
+                <td><strong>Vanguard Flagship Website</strong></td>
+                <td>Website Design &amp; Development</td>
+                <td>Jan 10, 2027</td>
+                <td><div class="progress-track"><div class="progress-fill" style="width:55%;"></div></div></td>
+                <td><span class="badge badge-warning">In Progress</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Project Timeline -->
+      <section id="timeline" class="tab-panel">
+        <div class="card">
+          <h3 style="margin-bottom:1.25rem;">Project Milestones</h3>
+          <div style="display:grid; gap:1rem;">
+            <div style="padding:1rem; background:#101010; border:1px solid var(--gold-border); border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+              <div><strong>1. Brand Discovery &amp; Moodboard</strong><div style="font-size:0.82rem; color:var(--text-muted);">Completed Nov 10, 2026</div></div>
+              <span class="badge badge-success">Completed</span>
+            </div>
+            <div style="padding:1rem; background:#101010; border:1px solid var(--gold-border); border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+              <div><strong>2. Primary Logo &amp; Monogram</strong><div style="font-size:0.82rem; color:var(--text-muted);">Completed Nov 20, 2026</div></div>
+              <span class="badge badge-success">Completed</span>
+            </div>
+            <div style="padding:1rem; background:#101010; border:1px solid var(--gold-border); border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+              <div><strong>3. Responsive Web UI/UX Prototype</strong><div style="font-size:0.82rem; color:var(--text-muted);">Due Dec 05, 2026</div></div>
+              <span class="badge badge-info">Under Review</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Files & Deliverables -->
+      <section id="files" class="tab-panel">
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h3 style="margin-bottom:1rem;">Upload Reference File</h3>
+          <form data-demo-form data-success-msg="File uploaded to project workspace!" style="display:flex; gap:1rem; flex-wrap:wrap;">
+            <input type="file" class="form-control" style="flex:1;" />
+            <button type="submit" class="btn btn-gold">Upload File</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File Name</th><th>Type</th><th>Uploaded</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Vanguard_Brand_Guidelines_v2.pdf</td><td>PDF</td><td>Nov 24, 2026</td><td><button class="btn btn-outline btn-sm" onclick="showToast('Downloading Vanguard_Brand_Guidelines_v2.pdf...')">Download</button></td></tr>
+              <tr><td>Logo_Master_Suite.zip</td><td>ZIP</td><td>Nov 20, 2026</td><td><button class="btn btn-outline btn-sm" onclick="showToast('Downloading Logo_Master_Suite.zip...')">Download</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Revision Requests -->
+      <section id="revisions" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:1rem;">Submit Revision Request</h3>
+            <form data-demo-form data-success-msg="Revision request submitted to creative team!">
+              <div class="form-group">
+                <label class="form-label">Project</label>
+                <select class="form-control"><option>Vanguard Rebrand &amp; Identity</option><option>Vanguard Flagship Website</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Requested Changes</label>
+                <textarea class="form-control" placeholder="Describe the adjustments needed..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold">Submit Request</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:1rem;">Recent Revisions</h3>
+            <div style="display:grid; gap:0.85rem;">
+              <div style="padding:0.9rem; background:#101010; border:1px solid var(--gold-border); border-radius:8px;">
+                <div style="display:flex; justify-content:space-between;"><strong>#REV-102</strong><span class="badge badge-warning">In Progress</span></div>
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.4rem;">Adjust gold foil contrast on hero section CTA.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Messages -->
+      <section id="messages" class="tab-panel">
+        <div class="card">
+          <h3 style="margin-bottom:1rem;">Team Conversation</h3>
+          <div style="display:grid; gap:0.85rem; margin-bottom:1.25rem; max-height:260px; overflow-y:auto;">
+            <div style="padding:0.9rem; background:#101010; border-radius:8px; border-left:3px solid var(--gold-primary);">
+              <strong class="gold-text">Ayesha Khan (Creative Director)</strong>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Hi Elena, we've uploaded the updated Brand Guidelines v2 for your review.</p>
+            </div>
+            <div style="padding:0.9rem; background:#141414; border-radius:8px; border-left:3px solid #5DADE2;">
+              <strong>Elena Vance (You)</strong>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Looks fantastic! Checking the typography section now.</p>
+            </div>
+          </div>
+          <form data-demo-form data-success-msg="Message sent!" style="display:flex; gap:0.75rem;">
+            <input type="text" class="form-control" placeholder="Write a message to your project team..." required />
+            <button type="submit" class="btn btn-gold">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 7. Invoices & Payments -->
+      <section id="invoices" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Invoice #</th><th>Project</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>#INV-2026-03</td><td>Vanguard Rebrand (Deposit)</td><td>$1,600</td><td>Nov 05, 2026</td>
+                <td><span class="badge badge-success">Paid</span></td><td><button class="btn btn-ghost btn-sm" onclick="showToast('Receipt downloaded.')">Receipt</button></td>
+              </tr>
+              <tr>
+                <td>#INV-2026-04</td><td>Vanguard Rebrand (Final)</td><td>$1,600</td><td>Dec 10, 2026</td>
+                <td><span class="badge badge-warning">Pending</span></td><td><button class="btn btn-gold btn-sm" onclick="showToast('Redirecting to secure Stripe checkout...')">Pay Now</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Profile & Settings -->
+      <section id="profile" class="tab-panel">
+        <div class="card" style="max-width:600px;">
+          <h3 style="margin-bottom:1.25rem;">Profile &amp; Preferences</h3>
+          <form data-demo-form data-success-msg="Profile settings updated!">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-control" value="Elena Vance" /></div>
+            <div class="form-group"><label class="form-label">Company Name</label><input type="text" class="form-control" value="Vanguard Atelier" /></div>
+            <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-control" value="elena@vanguard.com" /></div>
+            <button type="submit" class="btn btn-gold">Save Changes</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

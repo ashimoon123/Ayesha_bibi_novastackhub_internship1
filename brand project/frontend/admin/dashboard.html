@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Aurum &amp; Co.</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../index.html" class="brand-logo">
+          <span class="brand-mark">A</span>
+          <span>Aurum <span class="gold-text">Admin</span></span>
+        </a>
+        <nav class="sidebar-nav">
+          <button class="sidebar-link active" data-tab="admin-overview">Dashboard Overview</button>
+          <button class="sidebar-link" data-tab="admin-clients">Client Management</button>
+          <button class="sidebar-link" data-tab="admin-projects">Project Management</button>
+          <button class="sidebar-link" data-tab="admin-services">Services &amp; Portfolio</button>
+          <button class="sidebar-link" data-tab="admin-inquiries">Inquiry Management</button>
+          <button class="sidebar-link" data-tab="admin-revisions">Revision Management</button>
+          <button class="sidebar-link" data-tab="admin-invoices">Invoice Management</button>
+          <button class="sidebar-link" data-tab="admin-content">Blog &amp; Testimonials</button>
+          <button class="sidebar-link" data-tab="admin-settings">Settings &amp; Reports</button>
+        </nav>
+      </div>
+      <div>
+        <a href="../index.html" class="btn btn-outline btn-sm" style="width:100%;">Public Website</a>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-topbar">
+        <div>
+          <h2 style="font-size:1.65rem;">Agency <span class="gold-text">Command Center</span></h2>
+          <p style="color:var(--text-secondary); font-size:0.86rem;">Admin Role &bull; Full System Access</p>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <span class="badge">MongoDB Ready</span>
+          <a href="../login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+        </div>
+      </div>
+
+      <!-- Admin Overview -->
+      <section id="admin-overview" class="tab-panel active">
+        <div class="grid-4" style="margin-bottom:2rem;">
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">Total Clients</div><div class="stat-value">38</div></div>
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">Active Projects</div><div class="stat-value">14</div></div>
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">New Inquiries</div><div class="stat-value">6</div></div>
+          <div class="card"><div style="color:var(--text-secondary); font-size:0.82rem;">Monthly Revenue</div><div class="stat-value">$24,800</div></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:1rem;">System Health &amp; Recent Admin Logs</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem;">All 15 MongoDB collections mapped. Role-based JWT authentication and Cloudinary/S3 storage endpoints ready for integration.</p>
+        </div>
+      </section>
+
+      <!-- Client Management -->
+      <section id="admin-clients" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Client</th><th>Email</th><th>Projects</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Elena Vance</td><td>elena@vanguard.com</td><td>2</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Viewing client Elena Vance')">Manage</button></td></tr>
+              <tr><td>Julian Mercer</td><td>julian@noircapital.com</td><td>1</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Viewing client Julian Mercer')">Manage</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Project Management -->
+      <section id="admin-projects" class="tab-panel">
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h3 style="margin-bottom:1rem;">Create &amp; Assign Project</h3>
+          <form data-demo-form data-success-msg="New project created and assigned to client!" class="grid-3">
+            <input type="text" class="form-control" placeholder="Project Title" required />
+            <select class="form-control"><option>Elena Vance</option><option>Julian Mercer</option></select>
+            <button type="submit" class="btn btn-gold">Create Project</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Project</th><th>Client</th><th>Deadline</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Vanguard Rebrand</td><td>Elena Vance</td><td>Dec 15, 2026</td><td><span class="badge badge-info">Under Review</span></td></tr>
+              <tr><td>Noir Fintech Portal</td><td>Julian Mercer</td><td>Jan 20, 2027</td><td><span class="badge badge-warning">In Progress</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Services & Portfolio -->
+      <section id="admin-services" class="tab-panel">
+        <div class="card">
+          <h3>Services &amp; Portfolio Catalog</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-top:0.5rem;">7 active service categories and 6 featured portfolio case studies published on the public website.</p>
+        </div>
+      </section>
+
+      <!-- Inquiry Management -->
+      <section id="admin-inquiries" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Prospect</th><th>Service</th><th>Budget</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Marcus Thorne</td><td>Brand Identity &amp; Logo</td><td>$2,500 - $5,000</td><td><span class="badge badge-info">New</span></td><td><button class="btn btn-gold btn-sm" onclick="showToast('Inquiry marked as Quoted')">Send Quote</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Revision Management -->
+      <section id="admin-revisions" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Project</th><th>Request</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>#REV-102</td><td>Vanguard Rebrand</td><td>Adjust gold foil contrast on CTA</td><td><span class="badge badge-warning">In Progress</span></td><td><button class="btn btn-gold btn-sm" onclick="showToast('Revision approved!')">Approve</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Invoice Management -->
+      <section id="admin-invoices" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Invoice #</th><th>Client</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>#INV-2026-03</td><td>Elena Vance</td><td>$1,600</td><td><span class="badge badge-success">Paid</span></td></tr>
+              <tr><td>#INV-2026-04</td><td>Elena Vance</td><td>$1,600</td><td><span class="badge badge-warning">Pending</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Blog & Testimonials -->
+      <section id="admin-content" class="tab-panel">
+        <div class="card">
+          <h3>Content &amp; Testimonials Manager</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-top:0.5rem;">Manage published blog articles and approve client testimonials for display on the homepage.</p>
+        </div>
+      </section>
+
+      <!-- Settings & Reports -->
+      <section id="admin-settings" class="tab-panel">
+        <div class="card">
+          <h3>Site Settings &amp; Analytics</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-top:0.5rem;">Configure role permissions, SMTP email settings, Stripe webhooks, and automated MongoDB backups.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>
