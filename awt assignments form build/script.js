@@ -1,664 +1,467 @@
 /**
- * BOTANICAL ROAST | COMPREHENSIVE CAFETERIA SCRIPTS
+ * BOOKNEST – ONLINE BOOK STORE
  * Features:
- * 1. Toast Notification System
- * 2. Responsive Mobile Navigation & Sticky Header
- * 3. Menu Category Filtering
- * 4. FAQ Accordion
- * 5. Google Form Embed Management & Instant Tester
- * 6. Full E-Commerce Cart System (Add to cart, Qty +/-, Promo Code, LocalStorage)
- * 7. Multi-Option Order Checkout System (Counter, Dine-in, Dept Delivery)
- * 8. Order Confirmation Receipt Generator with Print Support
+ * - Responsive Navigation & Active Scrollspy
+ * - Live Search & Category Filtering for Books
+ * - Google Form Embed Loader & Illustrative Preview Switcher
+ * - Shopping Cart Drawer, Promo Code (READ15), Checkout & Receipt
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     // =========================================================================
-    // 1. TOAST NOTIFICATION HELPER
+    // 1. TOAST HELPER
     // =========================================================================
-    const toast = document.getElementById('toast-notify');
-    const toastText = document.getElementById('toast-text');
+    const toastEl = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-message');
+    let toastTimer = null;
 
-    function showToast(message, isSuccess = true) {
-        if (!toast || !toastText) return;
-        toastText.textContent = message;
-        const icon = toast.querySelector('i');
-        if (icon) {
-            icon.className = isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation';
-            icon.style.color = isSuccess ? '#82e2a3' : '#f87171';
-        }
-        toast.classList.add('show');
-        setTimeout(() => {
-            toast.classList.remove('show');
-        }, 3200);
+    function showToast(message) {
+        if (!toastEl || !toastMsg) return;
+        toastMsg.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toastEl.classList.remove('show');
+        }, 3000);
     }
 
     // =========================================================================
-    // 2. MOBILE MENU & HEADER SCROLL
+    // 2. NAVIGATION & SCROLLSPY
     // =========================================================================
+    const header = document.getElementById('navbar');
     const menuToggle = document.getElementById('menu-toggle');
     const navMenu = document.getElementById('nav-menu');
     const navLinks = document.querySelectorAll('.nav-link');
-    const header = document.getElementById('navbar');
 
     if (menuToggle && navMenu) {
         menuToggle.addEventListener('click', () => {
             navMenu.classList.toggle('active');
-            const bars = menuToggle.querySelectorAll('.bar');
-            if (bars.length === 3) {
-                if (navMenu.classList.contains('active')) {
-                    bars[0].style.transform = 'translateY(8.5px) rotate(45deg)';
-                    bars[1].style.opacity = '0';
-                    bars[2].style.transform = 'translateY(-8.5px) rotate(-45deg)';
-                } else {
-                    bars[0].style.transform = 'none';
-                    bars[1].style.opacity = '1';
-                    bars[2].style.transform = 'none';
-                }
+            const icon = menuToggle.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('fa-bars');
+                icon.classList.toggle('fa-xmark');
             }
         });
 
-        navLinks.forEach(link => {
+        navLinks.forEach((link) => {
             link.addEventListener('click', () => {
                 navMenu.classList.remove('active');
-                const bars = menuToggle.querySelectorAll('.bar');
-                if (bars.length === 3) {
-                    bars[0].style.transform = 'none';
-                    bars[1].style.opacity = '1';
-                    bars[2].style.transform = 'none';
+                const icon = menuToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.add('fa-bars');
+                    icon.classList.remove('fa-xmark');
                 }
             });
         });
     }
 
     window.addEventListener('scroll', () => {
-        if (window.scrollY > 40) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
+        if (header) {
+            header.classList.toggle('scrolled', window.scrollY > 30);
         }
 
-        let current = '';
-        const sections = document.querySelectorAll('section[id]');
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop - 150;
-            const sectionHeight = section.offsetHeight;
-            if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
-                current = section.getAttribute('id');
+        let currentId = '';
+        document.querySelectorAll('section[id]').forEach((section) => {
+            const top = section.offsetTop - 130;
+            if (window.scrollY >= top && window.scrollY < top + section.offsetHeight) {
+                currentId = section.getAttribute('id');
             }
         });
 
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === `#${current}`) {
-                link.classList.add('active');
+        navLinks.forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+        });
+    });
+
+    // =========================================================================
+    // 3. BOOK SEARCH & CATEGORY FILTERING
+    // =========================================================================
+    const tabBtns = document.querySelectorAll('#category-tabs .tab-btn');
+    const bookCards = document.querySelectorAll('.book-card');
+    const searchInput = document.getElementById('book-search-input');
+    const noBooksMsg = document.getElementById('no-books-msg');
+    let activeCategory = 'all';
+
+    function filterBooks() {
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        let visibleCount = 0;
+
+        bookCards.forEach((card) => {
+            const cat = card.getAttribute('data-category');
+            const title = (card.getAttribute('data-title') || '').toLowerCase();
+            const author = (card.getAttribute('data-author') || '').toLowerCase();
+
+            const matchesCategory = activeCategory === 'all' || cat === activeCategory;
+            const matchesSearch = !query || title.includes(query) || author.includes(query);
+
+            if (matchesCategory && matchesSearch) {
+                card.style.display = 'flex';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
             }
         });
-    });
 
-    // =========================================================================
-    // 3. MENU CATEGORY FILTERING
-    // =========================================================================
-    const filterButtons = document.querySelectorAll('.menu-tab-btn');
-    const menuCards = document.querySelectorAll('.menu-item-card');
-
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            filterButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            const filterValue = btn.getAttribute('data-filter');
-
-            menuCards.forEach(card => {
-                const category = card.getAttribute('data-category');
-                if (filterValue === 'all' || category === filterValue) {
-                    card.style.display = 'flex';
-                    card.style.opacity = '0';
-                    card.style.transform = 'translateY(12px)';
-                    setTimeout(() => {
-                        card.style.opacity = '1';
-                        card.style.transform = 'translateY(0)';
-                    }, 60);
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        });
-    });
-
-    // =========================================================================
-    // 4. FAQ ACCORDION
-    // =========================================================================
-    const faqItems = document.querySelectorAll('.faq-item');
-    faqItems.forEach(item => {
-        const questionBtn = item.querySelector('.faq-question');
-        if (questionBtn) {
-            questionBtn.addEventListener('click', () => {
-                const isActive = item.classList.contains('active');
-                faqItems.forEach(other => other.classList.remove('active'));
-                if (!isActive) {
-                    item.classList.add('active');
-                }
-            });
+        if (noBooksMsg) {
+            noBooksMsg.style.display = visibleCount === 0 ? 'block' : 'none';
         }
-    });
-
-    // =========================================================================
-    // 5. GOOGLE FORM EMBED MANAGEMENT & TESTER
-    // =========================================================================
-    const iframe = document.getElementById('google-form-iframe');
-    const customUrlInput = document.getElementById('custom-form-url');
-    const applyUrlBtn = document.getElementById('apply-url-btn');
-    const toggleViewBtn = document.getElementById('toggle-view-btn');
-    const fallbackCard = document.getElementById('fallback-card');
-    const iframeLoader = document.getElementById('iframe-loader');
-
-    const savedUrl = localStorage.getItem('botanical_roast_form_url');
-    if (savedUrl && iframe) {
-        iframe.src = savedUrl;
-        if (customUrlInput) customUrlInput.value = savedUrl;
     }
 
-    if (applyUrlBtn && customUrlInput && iframe) {
-        applyUrlBtn.addEventListener('click', () => {
-            let inputUrl = customUrlInput.value.trim();
+    tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            tabBtns.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeCategory = btn.getAttribute('data-category') || 'all';
+            filterBooks();
+        });
+    });
 
-            if (!inputUrl) {
-                showToast('Please paste a valid Google Form embed URL', false);
+    if (searchInput) {
+        searchInput.addEventListener('input', filterBooks);
+    }
+
+    // =========================================================================
+    // 4. GOOGLE FORM EMBED LOADER & PREVIEW TOGGLE
+    // =========================================================================
+    const formIframe = document.getElementById('google-form-iframe');
+    const placeholderView = document.getElementById('placeholder-form-view');
+    const urlInput = document.getElementById('google-form-url-input');
+    const loadFormBtn = document.getElementById('load-google-form-btn');
+    const toggleModeBtn = document.getElementById('toggle-form-mode-btn');
+    const sampleFeedbackForm = document.getElementById('sample-feedback-form');
+
+    function isValidHttpUrl(value) {
+        return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
+    }
+
+    function showIframeMode(url) {
+        if (!formIframe || !placeholderView) return;
+        formIframe.src = url;
+        formIframe.style.display = 'block';
+        placeholderView.style.display = 'none';
+    }
+
+    function showPlaceholderMode() {
+        if (!formIframe || !placeholderView) return;
+        formIframe.style.display = 'none';
+        placeholderView.style.display = 'block';
+    }
+
+    // Check if HTML already has a real URL or saved URL in localStorage
+    const htmlSrc = formIframe ? formIframe.getAttribute('src') : '';
+    const savedFormUrl = localStorage.getItem('booknest_google_form_url');
+
+    if (isValidHttpUrl(htmlSrc)) {
+        showIframeMode(htmlSrc);
+        if (urlInput) urlInput.value = htmlSrc;
+    } else if (isValidHttpUrl(savedFormUrl)) {
+        showIframeMode(savedFormUrl);
+        if (urlInput) urlInput.value = savedFormUrl;
+    } else {
+        showPlaceholderMode();
+    }
+
+    if (loadFormBtn && urlInput) {
+        loadFormBtn.addEventListener('click', () => {
+            let raw = urlInput.value.trim();
+
+            // Support pasting full <iframe src="..."> snippet or direct URL
+            const match = raw.match(/src=["']([^"']+)["']/i);
+            if (match && match[1]) {
+                raw = match[1].trim();
+            }
+
+            if (!isValidHttpUrl(raw)) {
+                showToast('Please enter a valid Google Form embed URL.');
                 return;
             }
 
-            const iframeMatch = inputUrl.match(/src=["'](.*?)["']/);
-            if (iframeMatch && iframeMatch[1]) {
-                inputUrl = iframeMatch[1];
+            if (raw.includes('docs.google.com/forms') && !raw.includes('embedded=true')) {
+                raw += raw.includes('?') ? '&embedded=true' : '?embedded=true';
             }
 
-            if (inputUrl.includes('docs.google.com/forms') && !inputUrl.includes('embedded=true')) {
-                inputUrl += inputUrl.includes('?') ? '&embedded=true' : '?embedded=true';
-            }
-
-            if (iframeLoader) iframeLoader.style.display = 'flex';
-            iframe.style.display = 'none';
-            if (fallbackCard) fallbackCard.style.display = 'none';
-
-            iframe.src = inputUrl;
-            localStorage.setItem('botanical_roast_form_url', inputUrl);
-
-            iframe.onload = () => {
-                if (iframeLoader) iframeLoader.style.display = 'none';
-                iframe.style.display = 'block';
-            };
-
-            setTimeout(() => {
-                if (iframeLoader) iframeLoader.style.display = 'none';
-                iframe.style.display = 'block';
-            }, 1200);
-
-            showToast('Google Form loaded & integrated successfully!');
+            urlInput.value = raw;
+            localStorage.setItem('booknest_google_form_url', raw);
+            showIframeMode(raw);
+            showToast('Google Form embedded successfully!');
         });
     }
 
-    if (toggleViewBtn && iframe && fallbackCard) {
-        let isFallback = false;
-        toggleViewBtn.addEventListener('click', () => {
-            isFallback = !isFallback;
-            if (isFallback) {
-                iframe.style.display = 'none';
-                fallbackCard.style.display = 'block';
-                toggleViewBtn.innerHTML = '<i class="fa-solid fa-arrow-rotate-left"></i> Switch Back to Live Google Form Iframe';
-                showToast('Switched to Native Question Preview');
+    if (toggleModeBtn && formIframe && placeholderView) {
+        toggleModeBtn.addEventListener('click', () => {
+            const iframeVisible = formIframe.style.display !== 'none';
+            if (iframeVisible) {
+                showPlaceholderMode();
+                showToast('Showing illustrative layout preview');
             } else {
-                iframe.style.display = 'block';
-                fallbackCard.style.display = 'none';
-                toggleViewBtn.innerHTML = '<i class="fa-solid fa-sliders"></i> Toggle between Live Google Form Iframe & Fallback Demo';
-                showToast('Switched to Google Form Iframe');
+                const currentUrl = isValidHttpUrl(urlInput?.value)
+                    ? urlInput.value.trim()
+                    : formIframe.getAttribute('src');
+
+                if (isValidHttpUrl(currentUrl)) {
+                    showIframeMode(currentUrl);
+                    showToast('Showing live Google Form iframe');
+                } else {
+                    showToast('Paste your Google Form Embed URL above first to view live iframe');
+                }
             }
         });
     }
 
-    const nativeForm = document.getElementById('native-feedback-form');
-    if (nativeForm) {
-        nativeForm.addEventListener('submit', (e) => {
+    if (sampleFeedbackForm) {
+        sampleFeedbackForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            showToast('Thank you! Your feedback has been recorded.');
-            nativeForm.reset();
+            showToast('Demo preview submitted! Replace URL with your Google Form for live responses.');
+            sampleFeedbackForm.reset();
         });
     }
 
     // =========================================================================
-    // 6. E-COMMERCE CART SYSTEM
+    // 5. SHOPPING CART & ORDER CHECKOUT
     // =========================================================================
     let cart = [];
-    let isPromoApplied = false;
-    let promoDiscountPercent = 0.15; // 15% discount with STUDENT15
+    let promoApplied = false;
+    const SHIPPING_FEE = 2.5;
+    const PROMO_RATE = 0.15;
 
-    // Load cart from LocalStorage
     try {
-        const storedCart = localStorage.getItem('botanical_cafeteria_cart');
-        if (storedCart) {
-            cart = JSON.parse(storedCart);
-        }
-    } catch (e) {
+        const stored = localStorage.getItem('booknest_cart');
+        if (stored) cart = JSON.parse(stored);
+    } catch {
         cart = [];
     }
 
-    // DOM Elements for Cart
-    const openCartBtn = document.getElementById('open-cart-btn');
-    const floatingCartBtn = document.getElementById('floating-cart-btn');
-    const closeCartBtn = document.getElementById('close-cart-btn');
-    const cartDrawer = document.getElementById('cart-drawer');
     const cartOverlay = document.getElementById('cart-overlay');
+    const cartDrawer = document.getElementById('cart-drawer');
+    const openCartBtn = document.getElementById('open-cart-btn');
+    const closeCartBtn = document.getElementById('close-cart-btn');
+    const emptyBrowseBtn = document.getElementById('empty-browse-btn');
     const cartBadgeCount = document.getElementById('cart-badge-count');
-    const floatingCartCount = document.getElementById('floating-cart-count');
     const cartTotalPreview = document.getElementById('cart-total-preview');
-    const cartItemsCounter = document.getElementById('cart-items-counter');
-    const cartEmptyView = document.getElementById('cart-empty-view');
-    const cartFilledView = document.getElementById('cart-filled-view');
-    const cartItemsList = document.getElementById('cart-items-list');
-    const cartSubtotalElem = document.getElementById('cart-subtotal');
-    const discountRow = document.getElementById('discount-row');
-    const cartDiscountElem = document.getElementById('cart-discount');
-    const cartFinalTotalElem = document.getElementById('cart-final-total');
-    const cartFooter = document.getElementById('cart-footer');
-    const clearCartBtn = document.getElementById('clear-cart-btn');
-    const emptyExploreBtn = document.getElementById('empty-explore-btn');
-    const promoInput = document.getElementById('promo-input');
+    const cartDrawerCount = document.getElementById('cart-drawer-count');
+    const cartEmptyEl = document.getElementById('cart-empty');
+    const cartFilledEl = document.getElementById('cart-filled');
+    const cartFooterEl = document.getElementById('cart-footer');
+    const cartItemsContainer = document.getElementById('cart-items-container');
+    const cartSubtotalEl = document.getElementById('cart-subtotal');
+    const cartDiscountRow = document.getElementById('cart-discount-row');
+    const cartDiscountEl = document.getElementById('cart-discount');
+    const cartShippingEl = document.getElementById('cart-shipping');
+    const cartGrandTotalEl = document.getElementById('cart-grand-total');
+    const promoInput = document.getElementById('promo-code-input');
     const applyPromoBtn = document.getElementById('apply-promo-btn');
-    const promoStatus = document.getElementById('promo-status');
-    const proceedCheckoutBtn = document.getElementById('proceed-checkout-btn');
+    const promoFeedback = document.getElementById('promo-feedback');
+    const clearCartBtn = document.getElementById('clear-cart-btn');
+    const checkoutBtn = document.getElementById('checkout-btn');
 
-    // Save Cart Helper
-    function saveCart() {
-        localStorage.setItem('botanical_cafeteria_cart', JSON.stringify(cart));
-        renderCart();
+    const modalOverlay = document.getElementById('modal-overlay');
+    const checkoutModal = document.getElementById('checkout-modal');
+    const closeCheckoutBtn = document.getElementById('close-checkout-btn');
+    const backToBagBtn = document.getElementById('back-to-bag-btn');
+    const checkoutForm = document.getElementById('checkout-form');
+    const checkoutPayable = document.getElementById('checkout-payable');
+
+    const receiptModal = document.getElementById('receipt-modal');
+    const receiptDetails = document.getElementById('receipt-details');
+    const closeReceiptBtn = document.getElementById('close-receipt-btn');
+    const receiptToFeedback = document.getElementById('receipt-to-feedback');
+
+    function getCartTotals() {
+        const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const discount = promoApplied ? subtotal * PROMO_RATE : 0;
+        const shipping = subtotal - discount >= 25 || subtotal === 0 ? 0 : SHIPPING_FEE;
+        const total = Math.max(0, subtotal - discount + shipping);
+        return { subtotal, discount, shipping, total };
     }
 
-    // Open/Close Cart Drawer
-    function openCart() {
-        if (cartDrawer && cartOverlay) {
-            cartDrawer.classList.add('active');
-            cartOverlay.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-    }
+    function saveAndRenderCart() {
+        localStorage.setItem('booknest_cart', JSON.stringify(cart));
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const { subtotal, discount, shipping, total } = getCartTotals();
 
-    function closeCart() {
-        if (cartDrawer && cartOverlay) {
-            cartDrawer.classList.remove('active');
-            cartOverlay.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-    }
-
-    if (openCartBtn) openCartBtn.addEventListener('click', openCart);
-    if (floatingCartBtn) floatingCartBtn.addEventListener('click', openCart);
-    if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
-    if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
-    if (emptyExploreBtn) emptyExploreBtn.addEventListener('click', closeCart);
-
-    // Calculate Totals Helper
-    function calculateTotals() {
-        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-        const discount = isPromoApplied ? (subtotal * promoDiscountPercent) : 0;
-        const total = Math.max(0, subtotal - discount);
-        return { subtotal, discount, total };
-    }
-
-    // Render Cart Contents
-    function renderCart() {
-        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-        const { subtotal, discount, total } = calculateTotals();
-
-        // Update Badges & Counters
-        if (cartBadgeCount) cartBadgeCount.textContent = totalItems;
-        if (floatingCartCount) floatingCartCount.textContent = totalItems;
+        if (cartBadgeCount) cartBadgeCount.textContent = totalQty;
+        if (cartDrawerCount) cartDrawerCount.textContent = `(${totalQty})`;
         if (cartTotalPreview) cartTotalPreview.textContent = `$${subtotal.toFixed(2)}`;
-        if (cartItemsCounter) cartItemsCounter.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
 
-        // Toggle Empty vs Filled States
         if (cart.length === 0) {
-            if (cartEmptyView) cartEmptyView.style.display = 'flex';
-            if (cartFilledView) cartFilledView.style.display = 'none';
-            if (cartFooter) cartFooter.style.display = 'none';
+            if (cartEmptyEl) cartEmptyEl.style.display = 'block';
+            if (cartFilledEl) cartFilledEl.style.display = 'none';
+            if (cartFooterEl) cartFooterEl.style.display = 'none';
             return;
         }
 
-        if (cartEmptyView) cartEmptyView.style.display = 'none';
-        if (cartFilledView) cartFilledView.style.display = 'block';
-        if (cartFooter) cartFooter.style.display = 'flex';
+        if (cartEmptyEl) cartEmptyEl.style.display = 'none';
+        if (cartFilledEl) cartFilledEl.style.display = 'block';
+        if (cartFooterEl) cartFooterEl.style.display = 'flex';
 
-        // Render Item Rows
-        if (cartItemsList) {
-            cartItemsList.innerHTML = '';
-            cart.forEach(item => {
-                const itemRow = document.createElement('div');
-                itemRow.className = 'cart-item-row';
-                itemRow.innerHTML = `
-                    <img src="${item.img}" alt="${item.name}">
+        if (cartItemsContainer) {
+            cartItemsContainer.innerHTML = cart.map((item) => `
+                <div class="cart-item">
+                    <img src="${item.img}" alt="${item.title}">
                     <div class="cart-item-info">
-                        <strong>${item.name}</strong>
-                        <span class="cart-item-unit-price">$${item.price.toFixed(2)} each</span>
-                        <div class="cart-item-controls">
-                            <button type="button" class="qty-btn" data-action="decrease" data-id="${item.id}" aria-label="Decrease quantity">
-                                <i class="fa-solid fa-minus"></i>
-                            </button>
-                            <span class="qty-val">${item.quantity}</span>
-                            <button type="button" class="qty-btn" data-action="increase" data-id="${item.id}" aria-label="Increase quantity">
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
+                        <strong>${item.title}</strong>
+                        <small>${item.author} • $${item.price.toFixed(2)}</small>
+                        <div class="qty-controls">
+                            <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}">-</button>
+                            <span>${item.qty}</span>
+                            <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
                         </div>
                     </div>
                     <div class="cart-item-right">
-                        <span class="cart-item-subtotal">$${(item.price * item.quantity).toFixed(2)}</span>
-                        <button type="button" class="cart-item-delete" data-action="remove" data-id="${item.id}" title="Remove item">
+                        <strong>$${(item.price * item.qty).toFixed(2)}</strong>
+                        <button type="button" class="remove-item-btn" data-action="del" data-id="${item.id}" aria-label="Remove item">
                             <i class="fa-regular fa-trash-can"></i>
                         </button>
                     </div>
-                `;
-                cartItemsList.appendChild(itemRow);
-            });
+                </div>
+            `).join('');
         }
 
-        // Update Pricing Rows
-        if (cartSubtotalElem) cartSubtotalElem.textContent = `$${subtotal.toFixed(2)}`;
-        if (discountRow) {
-            if (isPromoApplied && discount > 0) {
-                discountRow.style.display = 'flex';
-                if (cartDiscountElem) cartDiscountElem.textContent = `-$${discount.toFixed(2)}`;
-            } else {
-                discountRow.style.display = 'none';
-            }
+        if (cartSubtotalEl) cartSubtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+        if (cartDiscountRow && cartDiscountEl) {
+            cartDiscountRow.style.display = promoApplied && discount > 0 ? 'flex' : 'none';
+            cartDiscountEl.textContent = `-$${discount.toFixed(2)}`;
         }
-        if (cartFinalTotalElem) cartFinalTotalElem.textContent = `$${total.toFixed(2)}`;
-
-        // Update Proceed to Checkout button label
-        if (proceedCheckoutBtn) {
-            proceedCheckoutBtn.innerHTML = `<span>Proceed to Checkout ($${total.toFixed(2)})</span> <i class="fa-solid fa-arrow-right"></i>`;
+        if (cartShippingEl) {
+            cartShippingEl.textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
         }
+        if (cartGrandTotalEl) cartGrandTotalEl.textContent = `$${total.toFixed(2)}`;
     }
 
-    // Add to Cart Buttons on Menu Cards
-    const addToCartBtns = document.querySelectorAll('.btn-add-cart');
-    addToCartBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
+    function openCart() {
+        cartDrawer?.classList.add('active');
+        cartOverlay?.classList.add('active');
+    }
+
+    function closeCart() {
+        cartDrawer?.classList.remove('active');
+        cartOverlay?.classList.remove('active');
+    }
+
+    openCartBtn?.addEventListener('click', openCart);
+    closeCartBtn?.addEventListener('click', closeCart);
+    cartOverlay?.addEventListener('click', closeCart);
+    emptyBrowseBtn?.addEventListener('click', closeCart);
+
+    document.querySelectorAll('.btn-add-cart').forEach((btn) => {
+        btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-id');
-            const name = btn.getAttribute('data-name');
+            const title = btn.getAttribute('data-title');
+            const author = btn.getAttribute('data-author');
             const price = parseFloat(btn.getAttribute('data-price'));
             const img = btn.getAttribute('data-img');
 
-            const existingItem = cart.find(item => item.id === id);
-            if (existingItem) {
-                existingItem.quantity += 1;
+            const existing = cart.find((item) => item.id === id);
+            if (existing) {
+                existing.qty += 1;
             } else {
-                cart.push({ id, name, price, img, quantity: 1 });
+                cart.push({ id, title, author, price, img, qty: 1 });
             }
 
-            // Button feedback animation
-            const originalHtml = btn.innerHTML;
-            btn.classList.add('added');
-            btn.innerHTML = `<i class="fa-solid fa-check"></i> Added!`;
-            setTimeout(() => {
-                btn.classList.remove('added');
-                btn.innerHTML = originalHtml;
-            }, 900);
-
-            showToast(`Added ${name} to your order tray!`);
-            saveCart();
+            saveAndRenderCart();
+            showToast(`Added "${title}" to your book bag`);
         });
     });
 
-    // Cart List Action Handlers (Quantity +/- & Delete)
-    if (cartItemsList) {
-        cartItemsList.addEventListener('click', (e) => {
-            const target = e.target.closest('button');
-            if (!target) return;
+    cartItemsContainer?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        const item = cart.find((i) => i.id === id);
+        if (!item) return;
 
-            const action = target.getAttribute('data-action');
-            const id = target.getAttribute('data-id');
-            const item = cart.find(i => i.id === id);
-
-            if (!item) return;
-
-            if (action === 'increase') {
-                item.quantity += 1;
-                saveCart();
-            } else if (action === 'decrease') {
-                if (item.quantity > 1) {
-                    item.quantity -= 1;
-                } else {
-                    cart = cart.filter(i => i.id !== id);
-                    showToast(`Removed ${item.name}`);
-                }
-                saveCart();
-            } else if (action === 'remove') {
-                cart = cart.filter(i => i.id !== id);
-                showToast(`Removed ${item.name}`);
-                saveCart();
-            }
-        });
-    }
-
-    // Clear Cart Button
-    if (clearCartBtn) {
-        clearCartBtn.addEventListener('click', () => {
-            if (confirm('Are you sure you want to clear your current order tray?')) {
-                cart = [];
-                isPromoApplied = false;
-                saveCart();
-                showToast('Order tray cleared.');
-            }
-        });
-    }
-
-    // Apply Promo Code
-    if (applyPromoBtn && promoInput && promoStatus) {
-        applyPromoBtn.addEventListener('click', () => {
-            const code = promoInput.value.trim().toUpperCase();
-            if (code === 'STUDENT15') {
-                isPromoApplied = true;
-                promoStatus.className = 'promo-status-msg success';
-                promoStatus.textContent = '🎉 15% Student Discount Applied Successfully!';
-                showToast('15% Student Discount Applied!');
-                saveCart();
-            } else if (code === '') {
-                promoStatus.className = 'promo-status-msg error';
-                promoStatus.textContent = 'Please enter a promo code (Try: STUDENT15)';
-            } else {
-                promoStatus.className = 'promo-status-msg error';
-                promoStatus.textContent = 'Invalid promo code. Use STUDENT15 for 15% off.';
-            }
-        });
-    }
-
-    // Initial render of cart
-    renderCart();
-
-    // =========================================================================
-    // 7. CHECKOUT MODAL & ORDER PROCESS
-    // =========================================================================
-    const checkoutModal = document.getElementById('checkout-modal');
-    const checkoutOverlay = document.getElementById('checkout-overlay');
-    const closeCheckoutBtn = document.getElementById('close-checkout-btn');
-    const backToCartBtn = document.getElementById('back-to-cart-btn');
-    const checkoutForm = document.getElementById('checkout-form');
-    const checkoutItemsSummary = document.getElementById('checkout-items-summary');
-    const checkoutTotalPayable = document.getElementById('checkout-total-payable');
-
-    function openCheckout() {
-        if (cart.length === 0) {
-            showToast('Your order tray is empty. Please add items first!', false);
-            return;
+        if (action === 'inc') item.qty += 1;
+        else if (action === 'dec') {
+            if (item.qty > 1) item.qty -= 1;
+            else cart = cart.filter((i) => i.id !== id);
+        } else if (action === 'del') {
+            cart = cart.filter((i) => i.id !== id);
         }
+        saveAndRenderCart();
+    });
 
+    applyPromoBtn?.addEventListener('click', () => {
+        const code = promoInput ? promoInput.value.trim().toUpperCase() : '';
+        if (code === 'READ15') {
+            promoApplied = true;
+            if (promoFeedback) {
+                promoFeedback.textContent = '15% discount applied!';
+                promoFeedback.style.color = '#2E7D32';
+            }
+            saveAndRenderCart();
+            showToast('Promo code READ15 applied!');
+        } else {
+            if (promoFeedback) {
+                promoFeedback.textContent = 'Invalid code. Try READ15 for 15% off.';
+                promoFeedback.style.color = '#C0392B';
+            }
+        }
+    });
+
+    clearCartBtn?.addEventListener('click', () => {
+        cart = [];
+        promoApplied = false;
+        saveAndRenderCart();
+        showToast('Book bag cleared');
+    });
+
+    function closeAllModals() {
+        modalOverlay?.classList.remove('active');
+        checkoutModal?.classList.remove('active');
+        receiptModal?.classList.remove('active');
+    }
+
+    checkoutBtn?.addEventListener('click', () => {
+        if (cart.length === 0) return;
         closeCart();
+        const { total } = getCartTotals();
+        if (checkoutPayable) checkoutPayable.textContent = `$${total.toFixed(2)}`;
+        modalOverlay?.classList.add('active');
+        checkoutModal?.classList.add('active');
+    });
 
-        // Calculate and display mini summary
-        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-        const { total } = calculateTotals();
+    closeCheckoutBtn?.addEventListener('click', closeAllModals);
+    modalOverlay?.addEventListener('click', closeAllModals);
+    backToBagBtn?.addEventListener('click', () => {
+        closeAllModals();
+        openCart();
+    });
 
-        if (checkoutItemsSummary) checkoutItemsSummary.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
-        if (checkoutTotalPayable) checkoutTotalPayable.textContent = `$${total.toFixed(2)}`;
+    checkoutForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('order-name').value.trim();
+        const email = document.getElementById('order-email').value.trim();
+        const address = document.getElementById('order-address').value.trim();
+        const payment = document.getElementById('order-payment').value;
+        const { total } = getCartTotals();
+        const orderId = '#BN-' + Math.floor(1000 + Math.random() * 9000);
 
-        if (checkoutModal && checkoutOverlay) {
-            checkoutModal.classList.add('active');
-            checkoutOverlay.classList.add('active');
-            document.body.style.overflow = 'hidden';
+        if (receiptDetails) {
+            const listHtml = cart.map((i) => `<div>• ${i.title} × ${i.qty} — <strong>$${(i.price * i.qty).toFixed(2)}</strong></div>`).join('');
+            receiptDetails.innerHTML = `
+                <div><strong>Order ID:</strong> ${orderId}</div>
+                <div><strong>Customer:</strong> ${name} (${email})</div>
+                <div><strong>Address:</strong> ${address}</div>
+                <div><strong>Payment:</strong> ${payment}</div>
+                <hr style="margin: 10px 0; border: none; border-top: 1px dashed #8B5E3C;">
+                ${listHtml}
+                <hr style="margin: 10px 0; border: none; border-top: 1px dashed #8B5E3C;">
+                <div><strong>Total Paid:</strong> $${total.toFixed(2)}</div>
+            `;
         }
-    }
 
-    function closeCheckout() {
-        if (checkoutModal && checkoutOverlay) {
-            checkoutModal.classList.remove('active');
-            checkoutOverlay.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-    }
+        checkoutModal?.classList.remove('active');
+        receiptModal?.classList.add('active');
+        cart = [];
+        promoApplied = false;
+        saveAndRenderCart();
+        checkoutForm.reset();
+        showToast(`Order ${orderId} confirmed!`);
+    });
 
-    if (proceedCheckoutBtn) proceedCheckoutBtn.addEventListener('click', openCheckout);
-    if (closeCheckoutBtn) closeCheckoutBtn.addEventListener('click', closeCheckout);
-    if (checkoutOverlay) checkoutOverlay.addEventListener('click', closeCheckout);
-    if (backToCartBtn) {
-        backToCartBtn.addEventListener('click', () => {
-            closeCheckout();
-            openCart();
-        });
-    }
+    closeReceiptBtn?.addEventListener('click', closeAllModals);
+    receiptToFeedback?.addEventListener('click', closeAllModals);
 
-    // =========================================================================
-    // 8. ORDER CONFIRMATION & RECEIPT GENERATOR
-    // =========================================================================
-    const confirmationModal = document.getElementById('confirmation-modal');
-    const confirmationOverlay = document.getElementById('confirmation-overlay');
-    const printReceiptBtn = document.getElementById('print-receipt-btn');
-    const finishOrderBtn = document.getElementById('finish-order-btn');
-    const receiptFeedbackBtn = document.getElementById('receipt-feedback-btn');
-
-    // Receipt fields
-    const receiptOrderId = document.getElementById('receipt-order-id');
-    const receiptReadyTime = document.getElementById('receipt-ready-time');
-    const receiptCustName = document.getElementById('receipt-cust-name');
-    const receiptPickupType = document.getElementById('receipt-pickup-type');
-    const receiptPaymentMethod = document.getElementById('receipt-payment-method');
-    const receiptTimestamp = document.getElementById('receipt-timestamp');
-    const receiptItemsTbody = document.getElementById('receipt-items-tbody');
-    const receiptSubtotal = document.getElementById('receipt-subtotal');
-    const receiptDiscountLine = document.getElementById('receipt-discount-line');
-    const receiptDiscount = document.getElementById('receipt-discount');
-    const receiptGrandTotal = document.getElementById('receipt-grand-total');
-
-    function closeConfirmation() {
-        if (confirmationModal && confirmationOverlay) {
-            confirmationModal.classList.remove('active');
-            confirmationOverlay.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-    }
-
-    if (finishOrderBtn) finishOrderBtn.addEventListener('click', closeConfirmation);
-    if (confirmationOverlay) confirmationOverlay.addEventListener('click', closeConfirmation);
-
-    if (printReceiptBtn) {
-        printReceiptBtn.addEventListener('click', () => {
-            window.print();
-        });
-    }
-
-    if (receiptFeedbackBtn) {
-        receiptFeedbackBtn.addEventListener('click', () => {
-            closeConfirmation();
-        });
-    }
-
-    // Checkout Form Submission
-    if (checkoutForm) {
-        checkoutForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const name = document.getElementById('cust-name').value.trim();
-            const phone = document.getElementById('cust-phone').value.trim();
-            const email = document.getElementById('cust-email').value.trim();
-            const pickupTypeRadio = document.querySelector('input[name="pickup_type"]:checked');
-            const pickupType = pickupTypeRadio ? pickupTypeRadio.value : 'counter';
-            const locationDetail = document.getElementById('dining-location-detail').value.trim();
-            const paymentMethodRadio = document.querySelector('input[name="payment_method"]:checked');
-            const paymentMethod = paymentMethodRadio ? paymentMethodRadio.value : 'cash';
-
-            // Generate unique Order Number like #BR-4829
-            const orderNum = '#BR-' + Math.floor(1000 + Math.random() * 9000);
-
-            // Calculate prep time based on item count
-            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            const prepMinutes = Math.min(15, Math.max(4, totalItems * 2 + 2));
-
-            // Format Pickup string
-            let pickupString = 'Express Counter (Pickup Desk 1)';
-            if (pickupType === 'dinein') {
-                pickupString = `Dine-In Table ${locationDetail ? `(${locationDetail})` : ''}`;
-            } else if (pickupType === 'department') {
-                pickupString = `Campus Dept Delivery ${locationDetail ? `(${locationDetail})` : ''}`;
-            }
-
-            // Format Payment string
-            let paymentString = 'Cash at Counter';
-            if (paymentMethod === 'student_card') paymentString = 'Student Campus Card';
-            else if (paymentMethod === 'jazzcash') paymentString = 'JazzCash / EasyPaisa';
-
-            // Current date and time
-            const now = new Date();
-            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + now.toLocaleDateString([], { month: 'short', day: 'numeric' });
-
-            const { subtotal, discount, total } = calculateTotals();
-
-            // Populate Receipt Card
-            if (receiptOrderId) receiptOrderId.textContent = orderNum;
-            if (receiptReadyTime) receiptReadyTime.textContent = `${prepMinutes} Mins`;
-            if (receiptCustName) receiptCustName.textContent = name;
-            if (receiptPickupType) receiptPickupType.textContent = pickupString;
-            if (receiptPaymentMethod) receiptPaymentMethod.textContent = paymentString;
-            if (receiptTimestamp) receiptTimestamp.textContent = timeString;
-
-            // Populate Items Table
-            if (receiptItemsTbody) {
-                receiptItemsTbody.innerHTML = '';
-                cart.forEach(item => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${item.name}</td>
-                        <td>${item.quantity}x</td>
-                        <td>$${item.price.toFixed(2)}</td>
-                        <td><strong>$${(item.price * item.quantity).toFixed(2)}</strong></td>
-                    `;
-                    receiptItemsTbody.appendChild(row);
-                });
-            }
-
-            if (receiptSubtotal) receiptSubtotal.textContent = `$${subtotal.toFixed(2)}`;
-            if (receiptDiscountLine) {
-                if (isPromoApplied && discount > 0) {
-                    receiptDiscountLine.style.display = 'flex';
-                    if (receiptDiscount) receiptDiscount.textContent = `-$${discount.toFixed(2)}`;
-                } else {
-                    receiptDiscountLine.style.display = 'none';
-                }
-            }
-            if (receiptGrandTotal) receiptGrandTotal.textContent = `$${total.toFixed(2)}`;
-
-            // Close checkout modal & open confirmation receipt
-            closeCheckout();
-
-            if (confirmationModal && confirmationOverlay) {
-                confirmationModal.classList.add('active');
-                confirmationOverlay.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            }
-
-            showToast(`Order ${orderNum} received! Cooking started.`);
-
-            // Reset cart
-            cart = [];
-            isPromoApplied = false;
-            saveCart();
-            checkoutForm.reset();
-        });
-    }
+    saveAndRenderCart();
 });
